@@ -88,6 +88,15 @@ class SnowflakeRelation(BaseRelation):
             f"from_config() is not supported for the provided relation type: {relation_type}"
         )
 
+    def render_limited(self) -> str:
+        rendered = self.render()
+        if self.limit is None:
+            return rendered
+        elif self.limit == 0:
+            return f"(select * from {rendered} where true = false){self._render_limited_alias()}"
+        else:
+            return f"(select * from {rendered} limit {self.limit}){self._render_limited_alias()}"
+
     @classmethod
     def dynamic_table_config_changeset(
         cls, relation_results: RelationResults, relation_config: RelationConfig
